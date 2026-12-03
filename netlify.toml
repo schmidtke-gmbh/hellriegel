@@ -39,3 +39,121 @@
   to = "/404.html"
   status = 404
   force = true
+
+# Alte WordPress-Adressen (bis Herbst 2026) dauerhaft auf die neuen Seiten umleiten
+# Bestand laut Search Console, 03.12.2026. Spezifische Regeln vor der Sammelregel.
+
+[[redirects]]
+  from = "/das-zahnmedizin-team-in-essen-werden/"
+  to = "/ueber-uns"
+  status = 301
+
+[[redirects]]
+  from = "/praxis/"
+  to = "/ueber-uns"
+  status = 301
+
+[[redirects]]
+  from = "/kontakt-zur-zahnarztpraxis-in-essen-werden/"
+  to = "/kontakt"
+  status = 301
+
+[[redirects]]
+  from = "/datenschutzerklaerung/"
+  to = "/datenschutz"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/"
+  to = "/therapien"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/nico-neuralgia-inducing-cavitational-osteonecrosis/"
+  to = "/ganzheitliche-zahnmedizin"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/devitale-zaehne/"
+  to = "/ganzheitliche-zahnmedizin"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/a-prf-advanced-platelet-rich-fibrin/"
+  to = "/knochenaufbau"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/amalgamsanierung-biologische-zahnmedizin/"
+  to = "/amalgamsanierung"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/metallfreier-zahnersatz/"
+  to = "/metallfreier-zahnersatz"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/sofortimplantation-nach-zahnentfernung/"
+  to = "/sofortimplantation"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/ozontherapie/"
+  to = "/ozontherapie"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/neuraltherapie-biologisch-ganzheitlich-zahnarztpraxis/"
+  to = "/neuraltherapie"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/keramikimplantate-hauke-hellriegel/"
+  to = "/keramikimplantate"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/fuellungstherapie-in-der-biologischen-zahnmedizin/"
+  to = "/metallfreier-zahnersatz"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/cerec-scanverfahren-inlays-kronen-teilkronen/"
+  to = "/metallfreier-zahnersatz"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/prophylaxe-mundhoehle-karies-parodontitis/"
+  to = "/prophylaxe"
+  status = 301
+
+[[redirects]]
+  from = "/wp-content/uploads/5-Hellriegel_Amalgamentfernung.pdf"
+  to = "/amalgamsanierung"
+  status = 301
+
+[[redirects]]
+  from = "/wp-content/uploads/Hellriegel_Neupatienten_01.pdf"
+  to = "/erstgespraech"
+  status = 301
+
+[[redirects]]
+  from = "/wp-content/uploads/1-Hellriegel_Neupatienten.pdf"
+  to = "/erstgespraech"
+  status = 301
+
+[[redirects]]
+  from = "/wp-content/uploads/Anamnesebogen_juli23-4.pdf"
+  to = "/erstgespraech"
+  status = 301
+
+[[redirects]]
+  from = "/wp-content/uploads/Hellriegel_Symptome-2.pdf"
+  to = "/erstgespraech"
+  status = 301
+
+[[redirects]]
+  from = "/zahnbehandlungen-im-bereich-biologische-zahnmedizin/*"
+  to = "/therapien"
+  status = 301
