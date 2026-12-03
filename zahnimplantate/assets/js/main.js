@@ -13,7 +13,7 @@
     pixel: '1688834435833525',   // Meta-Pixel der Praxis (derselbe wie auf hellriegel-zahnmedizin.de)
     ga4: 'G-MNT17TNKHM',         // Google Analytics 4 der Praxis
     schluessel: 'hh-einwilligung',
-    datenschutz: 'https://hellriegel-zahnmedizin.de/datenschutz.html'
+    datenschutz: 'https://www.hellriegel-zahnmedizin.de/datenschutz.html'
   };
   var FORMULAR = 'termin.html';
   // Erkennt Verweise zum Formular auch dann, wenn der Server sie umschreibt ("termin", "/ordner/termin").
