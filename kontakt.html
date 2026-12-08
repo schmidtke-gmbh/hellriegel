@@ -2883,13 +2883,17 @@
 })();
 </script>
 <script>
-/* Cookie-Einwilligung und Meta-Pixel.
-   Der Pixel wird erst geladen, wenn jemand zugestimmt hat. Ohne Zustimmung
-   geht keine einzige Anfrage an Facebook raus. */
+/* Cookie-Einwilligung: Meta-Pixel, GA4 und Google-Ads-Conversion (HH-ADS-CONVERSION).
+   Alles wird erst geladen, wenn jemand zugestimmt hat. Ohne Zustimmung
+   geht keine einzige Anfrage an Facebook oder Google raus. */
 (function(){
   var SCHLUESSEL = 'hh-einwilligung';
   var PIXEL = '1688834435833525';
   var GA4 = 'G-MNT17TNKHM';
+  var ADS = 'AW-16815900527';            /* Google-Ads-Konto Hellriegel Zahnmedizin 286-854-5144 */
+  var ADS_ANFRAGE = 'AW-16815900527/JJryCLiv-McdEO-OudI-';  /* Conversion-Aktion „Anfrage Formular“ */
+  var OFFEN = 'hh-anfrage-offen'; /* sessionStorage: abgeschickt, Conversion noch nicht gemeldet */
+  var adsBereit = /^AW-[0-9]+$/.test(ADS) && ADS_ANFRAGE.indexOf(ADS + '/') === 0;
 
   function gespeichert(){
     try { return localStorage.getItem(SCHLUESSEL); } catch(e){ return null; }
@@ -2898,21 +2902,54 @@
     try { localStorage.setItem(SCHLUESSEL, wert); } catch(e){}
   }
 
-  function ga4Laden(){
-    if (window.gtag) return;
+  /* Consent Mode v2: Grundstellung „abgelehnt“. Schreibt nur in den dataLayer, lädt nichts. */
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ window.dataLayer.push(arguments); }
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+
+  var googleGeladen = false;
+  function googleLaden(){
+    if (googleGeladen) return;
+    googleGeladen = true;
+    /* Messen ja, personalisierte Werbung (Remarketing) nein */
+    gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', analytics_storage: 'granted' });
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA4;
     document.head.appendChild(s);
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function(){ window.dataLayer.push(arguments); };
+    window.gtag = gtag;
     gtag('js', new Date());
     gtag('config', GA4, { anonymize_ip: true });
+    if (adsBereit) gtag('config', ADS);
+  }
+
+  /* Eine Anfrage melden: nur mit Zustimmung, einmal je Anfrage (transaction_id), ohne Formularinhalte */
+  function neueId(quelle){ return 'hh-' + quelle + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8); }
+  function melden(id, quelle){
+    if (!googleGeladen) return;
+    gtag('event', 'generate_lead', { anfrage: quelle });
+    if (adsBereit) gtag('event', 'conversion', { send_to: ADS_ANFRAGE, value: 1.0, currency: 'EUR', transaction_id: id });
+  }
+  window.hhAnfrage = {
+    /* Formular wechselt beim Absenden die Seite (Kontakt → /danke): erst vormerken */
+    merken: function(quelle){ try { sessionStorage.setItem(OFFEN, neueId(quelle)); } catch(e){} },
+    /* Anfrage ist angekommen und die Seite bleibt stehen (Erstgespräch-Fragebogen) */
+    gesendet: function(quelle){ melden(neueId(quelle), quelle); }
+  };
+  document.addEventListener('submit', function(e){
+    var f = e.target;
+    if (f && f.getAttribute && f.getAttribute('name') === 'kontakt') window.hhAnfrage.merken('kontakt');
+  }, true);
+  function vorgemerkteMelden(){
+    if (!/\/danke(\.html)?\/?$/.test(location.pathname)) return;
+    var id = null;
+    try { id = sessionStorage.getItem(OFFEN); sessionStorage.removeItem(OFFEN); } catch(e){}
+    if (id) melden(id, id.split('-')[1] || 'kontakt');
   }
 
   function messungLaden(){
     pixelLaden();
-    ga4Laden();
+    googleLaden();
   }
 
   function pixelLaden(){
@@ -2962,7 +2999,9 @@
   var wahl = gespeichert();
   if (wahl === 'alle') {
     messungLaden();
-  } else if (wahl !== 'notwendig') {
+  }
+  vorgemerkteMelden();
+  if (wahl !== 'alle' && wahl !== 'notwendig') {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', auf);
     } else { auf(); }

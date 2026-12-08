@@ -207,6 +207,7 @@
       melden('lead_submitted', { anliegen: wert('anliegen'), dringlichkeit: wert('dringlichkeit') });
       if (window.fbq) window.fbq('track', 'Lead');
       if (window.gtag) window.gtag('event', 'generate_lead', { funnel: FUNNEL });
+      if (window.hhAnfrage) window.hhAnfrage.gesendet('landingpage');
       abgeschickt();
     }).catch(function (err) {
       // Die Anfrage bleibt stehen, damit nichts verloren geht. Der Grund steht in der Konsole.

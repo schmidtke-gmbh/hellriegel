@@ -2457,6 +2457,12 @@
     <p><strong>Widerspruch:</strong> Sie können die Datenerfassung durch GA4 verhindern, indem Sie das Browser-Add-on installieren: <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener" style="color:var(--c-gold-d);">tools.google.com/dlpage/gaoptout</a>. Oder direkt in unseren Cookie-Einstellungen&nbsp;widersprechen.</p>
     <p>Weitere Informationen: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" style="color:var(--c-gold-d);">policies.google.com/privacy</a></p>
 
+    <!-- HH-ADS-CONVERSION -->
+    <h3 id="google-ads" style="font-size:17px;margin:24px 0 10px;color:var(--c-anthrazit);">Google Ads Conversion-Tracking</h3>
+    <p>Wir schalten Anzeigen über <strong>Google Ads</strong> der Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irland). Wenn Sie über eine solche Anzeige auf unsere Website kommen und eingewilligt haben, setzt Google ein Cookie, mit dem wir erkennen, dass nach dem Klick auf die Anzeige eine Anfrage über unser Kontakt- oder Erstgesprächsformular abgeschickt wurde (Conversion-Tracking). So sehen wir, welche Anzeigen zu Anfragen führen.</p>
+    <p>Dabei übermitteln wir an Google <strong>keine Inhalte Ihrer Anfrage</strong>, keine Namen, E-Mail-Adressen, Telefonnummern oder Gesundheitsangaben. Wir nutzen keine „erweiterten Conversions“ und kein Remarketing (personalisierte Werbung).</p>
+    <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. a DSGVO (Einwilligung über den&nbsp;Cookie-Banner). Ohne Einwilligung wird das Conversion-Tracking nicht geladen. Google ist unter dem EU-U.S. Data Privacy Framework zertifiziert. <strong>Widerruf:</strong> jederzeit über den Punkt „Cookies“ im&nbsp;Fußbereich.</p>
+
     <h2 style="font-size:22px;margin:36px 0 12px;color:var(--c-anthrazit);text-transform:uppercase;letter-spacing:.5px;">5 · Meta-Pixel &amp; Meta Ads (Facebook / Instagram)</h2>
     <p>Auf unserer Website setzen wir das <strong>Meta-Pixel (Facebook-Pixel)</strong> der Meta Platforms Ireland Ltd. (4 Grand Canal Square, Grand Canal Harbour, Dublin 2, Irland) ein. Damit können wir Aktionen von Nutzern messen, die nach Klick auf eine Facebook- oder Instagram-Werbeanzeige auf unserer Website landen&nbsp;(Conversion-Tracking).</p>
     <p>Zusätzlich nutzen wir die <strong>Custom-Audience-Funktion</strong> zur zielgruppenspezifischen Ausspielung von Werbeanzeigen (Meta Ads) und die Advanced-Matching-Funktion, bei der über den Pixel gehashte Informationen (z.B. E-Mail, Telefonnummer) an Meta übertragen&nbsp;werden.</p>
@@ -2819,13 +2825,17 @@
 })();
 </script>
 <script>
-/* Cookie-Einwilligung und Meta-Pixel.
-   Der Pixel wird erst geladen, wenn jemand zugestimmt hat. Ohne Zustimmung
-   geht keine einzige Anfrage an Facebook raus. */
+/* Cookie-Einwilligung: Meta-Pixel, GA4 und Google-Ads-Conversion (HH-ADS-CONVERSION).
+   Alles wird erst geladen, wenn jemand zugestimmt hat. Ohne Zustimmung
+   geht keine einzige Anfrage an Facebook oder Google raus. */
 (function(){
   var SCHLUESSEL = 'hh-einwilligung';
   var PIXEL = '1688834435833525';
   var GA4 = 'G-MNT17TNKHM';
+  var ADS = 'AW-16815900527';            /* Google-Ads-Konto Hellriegel Zahnmedizin 286-854-5144 */
+  var ADS_ANFRAGE = 'AW-16815900527/JJryCLiv-McdEO-OudI-';  /* Conversion-Aktion „Anfrage Formular“ */
+  var OFFEN = 'hh-anfrage-offen'; /* sessionStorage: abgeschickt, Conversion noch nicht gemeldet */
+  var adsBereit = /^AW-[0-9]+$/.test(ADS) && ADS_ANFRAGE.indexOf(ADS + '/') === 0;
 
   function gespeichert(){
     try { return localStorage.getItem(SCHLUESSEL); } catch(e){ return null; }
@@ -2834,21 +2844,54 @@
     try { localStorage.setItem(SCHLUESSEL, wert); } catch(e){}
   }
 
-  function ga4Laden(){
-    if (window.gtag) return;
+  /* Consent Mode v2: Grundstellung „abgelehnt“. Schreibt nur in den dataLayer, lädt nichts. */
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ window.dataLayer.push(arguments); }
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+
+  var googleGeladen = false;
+  function googleLaden(){
+    if (googleGeladen) return;
+    googleGeladen = true;
+    /* Messen ja, personalisierte Werbung (Remarketing) nein */
+    gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', analytics_storage: 'granted' });
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA4;
     document.head.appendChild(s);
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function(){ window.dataLayer.push(arguments); };
+    window.gtag = gtag;
     gtag('js', new Date());
     gtag('config', GA4, { anonymize_ip: true });
+    if (adsBereit) gtag('config', ADS);
+  }
+
+  /* Eine Anfrage melden: nur mit Zustimmung, einmal je Anfrage (transaction_id), ohne Formularinhalte */
+  function neueId(quelle){ return 'hh-' + quelle + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8); }
+  function melden(id, quelle){
+    if (!googleGeladen) return;
+    gtag('event', 'generate_lead', { anfrage: quelle });
+    if (adsBereit) gtag('event', 'conversion', { send_to: ADS_ANFRAGE, value: 1.0, currency: 'EUR', transaction_id: id });
+  }
+  window.hhAnfrage = {
+    /* Formular wechselt beim Absenden die Seite (Kontakt → /danke): erst vormerken */
+    merken: function(quelle){ try { sessionStorage.setItem(OFFEN, neueId(quelle)); } catch(e){} },
+    /* Anfrage ist angekommen und die Seite bleibt stehen (Erstgespräch-Fragebogen) */
+    gesendet: function(quelle){ melden(neueId(quelle), quelle); }
+  };
+  document.addEventListener('submit', function(e){
+    var f = e.target;
+    if (f && f.getAttribute && f.getAttribute('name') === 'kontakt') window.hhAnfrage.merken('kontakt');
+  }, true);
+  function vorgemerkteMelden(){
+    if (!/\/danke(\.html)?\/?$/.test(location.pathname)) return;
+    var id = null;
+    try { id = sessionStorage.getItem(OFFEN); sessionStorage.removeItem(OFFEN); } catch(e){}
+    if (id) melden(id, id.split('-')[1] || 'kontakt');
   }
 
   function messungLaden(){
     pixelLaden();
-    ga4Laden();
+    googleLaden();
   }
 
   function pixelLaden(){
@@ -2898,7 +2941,9 @@
   var wahl = gespeichert();
   if (wahl === 'alle') {
     messungLaden();
-  } else if (wahl !== 'notwendig') {
+  }
+  vorgemerkteMelden();
+  if (wahl !== 'alle' && wahl !== 'notwendig') {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', auf);
     } else { auf(); }

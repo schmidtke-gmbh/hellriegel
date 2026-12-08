@@ -12,6 +12,8 @@
   var MESSUNG = {
     pixel: '1688834435833525',   // Meta-Pixel der Praxis (derselbe wie auf hellriegel-zahnmedizin.de)
     ga4: 'G-MNT17TNKHM',         // Google Analytics 4 der Praxis
+    ads: 'AW-16815900527',                  // Google-Ads-Konto Hellriegel Zahnmedizin 286-854-5144
+    adsAnfrage: 'AW-16815900527/JJryCLiv-McdEO-OudI-',         // Conversion-Aktion „Anfrage Formular“
     schluessel: 'hh-einwilligung',
     datenschutz: 'https://www.hellriegel-zahnmedizin.de/datenschutz.html'
   };
@@ -224,17 +226,33 @@
     function gespeichert() { try { return localStorage.getItem(MESSUNG.schluessel); } catch (e) { return null; } }
     function speichern(wert) { try { localStorage.setItem(MESSUNG.schluessel, wert); } catch (e) {} }
 
+    /* HH-ADS-CONVERSION: Consent Mode v2 (Grundstellung „abgelehnt“), GA4 + Google Ads über ein gtag.js */
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+    var adsBereit = /^AW-[0-9]+$/.test(MESSUNG.ads) && MESSUNG.adsAnfrage.indexOf(MESSUNG.ads + '/') === 0;
+    var googleGeladen = false;
     function ga4Laden() {
-      if (window.gtag || !MESSUNG.ga4) return;
+      if (googleGeladen || !MESSUNG.ga4) return;
+      googleGeladen = true;
+      gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', analytics_storage: 'granted' });
       var s = document.createElement('script');
       s.async = true;
       s.src = 'https://www.googletagmanager.com/gtag/js?id=' + MESSUNG.ga4;
       document.head.appendChild(s);
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function () { window.dataLayer.push(arguments); };
-      window.gtag('js', new Date());
-      window.gtag('config', MESSUNG.ga4, { anonymize_ip: true });
+      window.gtag = gtag;
+      gtag('js', new Date());
+      gtag('config', MESSUNG.ga4, { anonymize_ip: true });
+      if (adsBereit) gtag('config', MESSUNG.ads);
     }
+    /* Anfrage melden: nur mit Zustimmung, einmal je Anfrage (transaction_id), ohne Formularinhalte */
+    window.hhAnfrage = {
+      gesendet: function (quelle) {
+        if (!googleGeladen || !adsBereit) return;
+        var id = 'hh-' + quelle + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+        gtag('event', 'conversion', { send_to: MESSUNG.adsAnfrage, value: 1.0, currency: 'EUR', transaction_id: id });
+      }
+    };
     function pixelLaden() {
       if (window.fbq || !MESSUNG.pixel) return;
       /* eslint-disable */
